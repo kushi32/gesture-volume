@@ -20,6 +20,8 @@ from volume_math import fingertip_distance, pinch_to_volume, smooth
 
 THUMB_TIP = 4
 INDEX_TIP = 8
+WRIST = 0
+MIDDLE_MCP = 9  # base of middle finger; wrist->here = hand size
 MODEL_PATH = Path(__file__).parent / "hand_landmarker.task"
 MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
              "hand_landmarker/float16/1/hand_landmarker.task")
@@ -63,6 +65,10 @@ def main():
             landmarks = result.hand_landmarks[0]
             thumb, index = landmarks[THUMB_TIP], landmarks[INDEX_TIP]
             dist = fingertip_distance((thumb.x, thumb.y), (index.x, index.y))
+            wrist, middle = landmarks[WRIST], landmarks[MIDDLE_MCP]
+            hand_size = fingertip_distance((wrist.x, wrist.y), (middle.x, middle.y))
+            print(f"dist={dist:.3f} hand={hand_size:.3f} ratio={dist/hand_size:.2f} "
+                  f"volume={pinch_to_volume(dist):.0f}%")
             current = smooth(current, pinch_to_volume(dist))
             volume_control.volume_percent = current
             h, w = frame.shape[:2]
