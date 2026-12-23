@@ -7,8 +7,7 @@ Press Q to quit.
 """
 import cv2
 import mediapipe as mp
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
-from comtypes import CLSCTX_ALL
+from pycaw.pycaw import AudioUtilities
 
 from volume_math import fingertip_distance, pinch_to_volume, smooth
 
@@ -17,9 +16,8 @@ INDEX_TIP = 8
 
 
 def get_volume_control():
-    devices = AudioUtilities.GetSpeakers()
-    interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-    return interface.QueryInterface(IAudioEndpointVolume)
+    # Newer pycaw returns an AudioDevice with a volume_percent property (0-100).
+    return AudioUtilities.GetSpeakers()
 
 
 def main():
@@ -27,7 +25,7 @@ def main():
     hands = mp.solutions.hands.Hands(max_num_hands=1, min_detection_confidence=0.7)
     draw = mp.solutions.drawing_utils
     cap = cv2.VideoCapture(0)
-    current = volume_control.GetMasterVolumeLevelScalar() * 100
+    current = volume_control.volume_percent
 
     while cap.isOpened():
         ok, frame = cap.read()
@@ -43,7 +41,7 @@ def main():
             index = landmarks.landmark[INDEX_TIP]
             dist = fingertip_distance((thumb.x, thumb.y), (index.x, index.y))
             current = smooth(current, pinch_to_volume(dist))
-            volume_control.SetMasterVolumeLevelScalar(current / 100, None)
+            volume_control.volume_percent = current
 
         cv2.putText(frame, f"Volume: {current:.0f}%", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
