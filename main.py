@@ -3,45 +3,73 @@
 Run on Windows with a webcam:
     pip install -r requirements.txt
     python main.py
-Press Q to quit.
+Press Q to quit. The hand_landmarker.task model downloads automatically
+on first run.
 """
+import time
+import urllib.request
+from pathlib import Path
+
 import cv2
 import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
 from pycaw.pycaw import AudioUtilities
 
 from volume_math import fingertip_distance, pinch_to_volume, smooth
 
 THUMB_TIP = 4
 INDEX_TIP = 8
+MODEL_PATH = Path(__file__).parent / "hand_landmarker.task"
+MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
+             "hand_landmarker/float16/1/hand_landmarker.task")
 
 
-def get_volume_control():
-    # Newer pycaw returns an AudioDevice with a volume_percent property (0-100).
-    return AudioUtilities.GetSpeakers()
+def ensure_model():
+    if not MODEL_PATH.exists():
+        print("Downloading hand landmark model (first run only)...")
+        urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
+
+
+def make_detector():
+    options = vision.HandLandmarkerOptions(
+        base_options=python.BaseOptions(model_asset_path=str(MODEL_PATH)),
+        running_mode=vision.RunningMode.VIDEO,
+        num_hands=1,
+        min_hand_detection_confidence=0.7,
+    )
+    return vision.HandLandmarker.create_from_options(options)
 
 
 def main():
-    volume_control = get_volume_control()
-    hands = mp.solutions.hands.Hands(max_num_hands=1, min_detection_confidence=0.7)
-    draw = mp.solutions.drawing_utils
+    ensure_model()
+    volume_control = AudioUtilities.GetSpeakers()  # .volume_percent is 0-100
+    detector = make_detector()
     cap = cv2.VideoCapture(0)
     current = volume_control.volume_percent
+    start = time.time()
 
     while cap.isOpened():
         ok, frame = cap.read()
         if not ok:
             break
         frame = cv2.flip(frame, 1)  # mirror view feels natural
-        results = hands.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        timestamp_ms = int((time.time() - start) * 1000)
+        result = detector.detect_for_video(image, timestamp_ms)
 
-        if results.multi_hand_landmarks:
-            landmarks = results.multi_hand_landmarks[0]
-            draw.draw_landmarks(frame, landmarks, mp.solutions.hands.HAND_CONNECTIONS)
-            thumb = landmarks.landmark[THUMB_TIP]
-            index = landmarks.landmark[INDEX_TIP]
+        if result.hand_landmarks:
+            landmarks = result.hand_landmarks[0]
+            thumb, index = landmarks[THUMB_TIP], landmarks[INDEX_TIP]
             dist = fingertip_distance((thumb.x, thumb.y), (index.x, index.y))
             current = smooth(current, pinch_to_volume(dist))
             volume_control.volume_percent = current
+            h, w = frame.shape[:2]
+            for point in (thumb, index):
+                cv2.circle(frame, (int(point.x * w), int(point.y * h)), 10, (0, 255, 0), -1)
+            cv2.line(frame, (int(thumb.x * w), int(thumb.y * h)),
+                     (int(index.x * w), int(index.y * h)), (0, 255, 0), 2)
 
         cv2.putText(frame, f"Volume: {current:.0f}%", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
@@ -51,6 +79,7 @@ def main():
 
     cap.release()
     cv2.destroyAllWindows()
+    detector.close()
 
 
 if __name__ == "__main__":
