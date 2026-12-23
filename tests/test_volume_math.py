@@ -1,0 +1,35 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from volume_math import fingertip_distance, pinch_to_volume, smooth
+
+
+class TestPinchToVolume(unittest.TestCase):
+    def test_closed_pinch_is_zero(self):
+        self.assertEqual(pinch_to_volume(0.02), 0.0)
+
+    def test_fully_spread_is_100(self):
+        self.assertEqual(pinch_to_volume(0.20), 100.0)
+
+    def test_halfway_is_50(self):
+        self.assertAlmostEqual(pinch_to_volume(0.11), 50.0)
+
+    def test_clamped_below(self):
+        self.assertEqual(pinch_to_volume(0.0), 0.0)
+
+    def test_clamped_above(self):
+        self.assertEqual(pinch_to_volume(0.50), 100.0)
+
+
+class TestDistanceAndSmooth(unittest.TestCase):
+    def test_distance_345_triangle(self):
+        self.assertAlmostEqual(fingertip_distance((0, 0), (0.3, 0.4)), 0.5)
+
+    def test_smooth_blends(self):
+        self.assertAlmostEqual(smooth(0, 100, alpha=0.7), 70.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
