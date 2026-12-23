@@ -43,6 +43,23 @@ def make_detector():
     return vision.HandLandmarker.create_from_options(options)
 
 
+def draw_volume_bar(frame, volume):
+    """Vertical bar on the right; fill anchored at the bottom.
+
+    Image coordinates: origin top-left, y grows downward, so the fill's
+    top edge is bar_bottom - fill_height.
+    """
+    h, w = frame.shape[:2]
+    bar_x, bar_w = w - 60, 30
+    bar_top, bar_bottom = 80, h - 80
+    bar_h = bar_bottom - bar_top
+    cv2.rectangle(frame, (bar_x, bar_top), (bar_x + bar_w, bar_bottom), (80, 80, 80), 2)
+    fill_h = int(bar_h * volume / 100)
+    if fill_h > 0:
+        cv2.rectangle(frame, (bar_x, bar_bottom - fill_h),
+                      (bar_x + bar_w, bar_bottom), (0, 255, 0), -1)
+
+
 def main():
     ensure_model()
     volume_control = AudioUtilities.GetSpeakers()  # .volume_percent is 0-100
@@ -77,6 +94,7 @@ def main():
 
         cv2.putText(frame, f"Volume: {current:.0f}%", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+        draw_volume_bar(frame, current)
         cv2.imshow("Gesture Volume (Q to quit)", frame)
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break
