@@ -16,7 +16,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from pycaw.pycaw import AudioUtilities
 
-from volume_math import fingertip_distance, pinch_to_volume, smooth
+from volume_math import fingertip_distance, ratio_to_volume, smooth
 
 THUMB_TIP = 4
 INDEX_TIP = 8
@@ -67,9 +67,7 @@ def main():
             dist = fingertip_distance((thumb.x, thumb.y), (index.x, index.y))
             wrist, middle = landmarks[WRIST], landmarks[MIDDLE_MCP]
             hand_size = fingertip_distance((wrist.x, wrist.y), (middle.x, middle.y))
-            print(f"dist={dist:.3f} hand={hand_size:.3f} ratio={dist/hand_size:.2f} "
-                  f"volume={pinch_to_volume(dist):.0f}%")
-            current = smooth(current, pinch_to_volume(dist))
+            current = smooth(current, ratio_to_volume(dist / hand_size))
             volume_control.volume_percent = current
             h, w = frame.shape[:2]
             for point in (thumb, index):

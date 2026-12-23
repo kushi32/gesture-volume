@@ -23,3 +23,14 @@ def smooth(previous, new, alpha=0.7):
     alpha=0 never changes (steady but unresponsive).
     """
     return alpha * new + (1 - alpha) * previous
+
+
+def ratio_to_volume(ratio, min_ratio=0.18, max_ratio=1.10):
+    """Map pinch/hand-size ratio to 0-100% volume, clamped.
+
+    Calibrated from real measurements: closed pinch ratio ~0.13,
+    comfortable full spread ~1.1-1.6. min_ratio sits above the closed
+    jitter band so a closed pinch reliably reads 0%.
+    """
+    volume = (ratio - min_ratio) / (max_ratio - min_ratio) * 100
+    return max(0.0, min(100.0, volume))
