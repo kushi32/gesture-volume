@@ -30,5 +30,5 @@ python -m unittest discover tests
 ## Roadmap
 
 - [x] Normalise by hand size so camera distance doesn't affect volume
-- [ ] On-screen volume bar
+- [x] On-screen volume bar
 - [ ] Mute gesture (fist)
