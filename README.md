@@ -7,7 +7,7 @@ Built with MediaPipe hand tracking (21 landmarks), OpenCV for the camera feed, a
 ## How it works
 
 1. MediaPipe locates the thumb tip (landmark 4) and index fingertip (landmark 8) each frame.
-2. The distance between them is mapped to 0-100% volume (clamped).
+2. That distance is divided by hand size (wrist to middle-finger base) so camera distance doesn't matter, then mapped to 0-100% volume (clamped). Calibrated from real measurements: closed pinch ratio ~0.13 reads 0%.
 3. Smoothing blends each new reading with the previous value to stop jitter.
 
 The maths lives in `volume_math.py`, separate from webcam code, so it can be unit-tested.
@@ -29,6 +29,6 @@ python -m unittest discover tests
 
 ## Roadmap
 
-- [ ] Normalise by hand size so camera distance doesn't affect volume
+- [x] Normalise by hand size so camera distance doesn't affect volume
 - [ ] On-screen volume bar
 - [ ] Mute gesture (fist)

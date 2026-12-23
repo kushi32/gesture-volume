@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from volume_math import fingertip_distance, pinch_to_volume, smooth
+from volume_math import fingertip_distance, pinch_to_volume, ratio_to_volume, smooth
 
 
 class TestPinchToVolume(unittest.TestCase):
@@ -29,6 +29,17 @@ class TestDistanceAndSmooth(unittest.TestCase):
 
     def test_smooth_blends(self):
         self.assertAlmostEqual(smooth(0, 100, alpha=0.7), 70.0)
+
+
+class TestRatioToVolume(unittest.TestCase):
+    def test_closed_pinch_is_zero(self):
+        self.assertEqual(ratio_to_volume(0.13), 0.0)  # measured closed ratio
+
+    def test_comfortable_spread_is_100(self):
+        self.assertEqual(ratio_to_volume(1.10), 100.0)
+
+    def test_midpoint(self):
+        self.assertAlmostEqual(ratio_to_volume(0.64), 50.0)
 
 
 if __name__ == "__main__":
