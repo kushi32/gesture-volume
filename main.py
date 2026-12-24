@@ -16,7 +16,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from pycaw.pycaw import AudioUtilities
 
-from volume_math import fingertip_distance, ratio_to_volume, smooth
+from volume_math import fingertip_distance, is_fist, ratio_to_volume, smooth
 
 THUMB_TIP = 4
 INDEX_TIP = 8
@@ -66,6 +66,9 @@ def main():
     detector = make_detector()
     cap = cv2.VideoCapture(0)
     current = volume_control.volume_percent
+    muted = False
+    saved_volume = current
+    fist_frames = 0
     start = time.time()
 
     while cap.isOpened():
@@ -84,17 +87,27 @@ def main():
             dist = fingertip_distance((thumb.x, thumb.y), (index.x, index.y))
             wrist, middle = landmarks[WRIST], landmarks[MIDDLE_MCP]
             hand_size = fingertip_distance((wrist.x, wrist.y), (middle.x, middle.y))
-            current = smooth(current, ratio_to_volume(dist / hand_size))
-            volume_control.volume_percent = current
+            points = [(lm.x, lm.y) for lm in landmarks]
+            fist_frames = fist_frames + 1 if is_fist(points) else 0
+            if fist_frames >= 5 and not muted:
+                muted, saved_volume = True, current
+                volume_control.volume_percent = 0
+            elif fist_frames == 0 and muted:
+                muted = False
+                current = saved_volume
+                volume_control.volume_percent = current
+            if not muted:
+                current = smooth(current, ratio_to_volume(dist / hand_size))
+                volume_control.volume_percent = current
             h, w = frame.shape[:2]
             for point in (thumb, index):
                 cv2.circle(frame, (int(point.x * w), int(point.y * h)), 10, (0, 255, 0), -1)
             cv2.line(frame, (int(thumb.x * w), int(thumb.y * h)),
                      (int(index.x * w), int(index.y * h)), (0, 255, 0), 2)
 
-        cv2.putText(frame, f"Volume: {current:.0f}%", (20, 40),
+        cv2.putText(frame, "MUTED (open hand to restore)" if muted else f"Volume: {current:.0f}%", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
-        draw_volume_bar(frame, current)
+        draw_volume_bar(frame, 0 if muted else current)
         cv2.imshow("Gesture Volume (Q to quit)", frame)
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break

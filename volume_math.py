@@ -34,3 +34,21 @@ def ratio_to_volume(ratio, min_ratio=0.18, max_ratio=1.10):
     """
     volume = (ratio - min_ratio) / (max_ratio - min_ratio) * 100
     return max(0.0, min(100.0, volume))
+
+
+FINGERS = [(8, 6), (12, 10), (16, 14), (20, 18)]  # (tip, pip) per finger
+
+
+def is_fist(landmarks):
+    """True if all four fingers are curled (thumb ignored).
+
+    A curled finger's tip folds back closer to the wrist than its
+    middle joint (pip); a straight finger's tip is farther. Comparing
+    distances (not y-coordinates or fixed thresholds) makes this work
+    at any hand rotation and camera distance.
+    """
+    wrist = landmarks[0]
+    for tip_i, pip_i in FINGERS:
+        if fingertip_distance(landmarks[tip_i], wrist) >= fingertip_distance(landmarks[pip_i], wrist):
+            return False
+    return True
