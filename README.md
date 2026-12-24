@@ -31,4 +31,4 @@ python -m unittest discover tests
 
 - [x] Normalise by hand size so camera distance doesn't affect volume
 - [x] On-screen volume bar
-- [ ] Mute gesture (fist)
+- [x] Mute gesture (hold a fist, open hand to restore)
