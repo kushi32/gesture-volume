@@ -4,6 +4,8 @@ Control your Windows volume by pinching your thumb and index finger in front of 
 
 Built with MediaPipe hand tracking (21 landmarks), OpenCV for the camera feed, and pycaw for Windows audio control.
 
+![Demo: pinch to control volume, fist to mute](assets/demo.gif)
+
 ## How it works
 
 1. MediaPipe locates the thumb tip (landmark 4) and index fingertip (landmark 8) each frame.
