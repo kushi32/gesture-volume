@@ -1,3 +1,7 @@
+<div align="center">
+
+![banner](assets/banner.svg)
+
 # 🤏 Gesture Volume
 
 Control your Windows volume by pinching your thumb and index finger in front of your webcam. Pinch closed = mute, spread apart = full volume.
@@ -6,31 +10,45 @@ Built with MediaPipe hand tracking (21 landmarks), OpenCV for the camera feed, a
 
 ![Demo: pinch to control volume, fist to mute](assets/demo.gif)
 
-## How it works
+</div>
 
-1. MediaPipe locates the thumb tip (landmark 4) and index fingertip (landmark 8) each frame.
-2. That distance is divided by hand size (wrist to middle-finger base) so camera distance doesn't matter, then mapped to 0-100% volume (clamped). Calibrated from real measurements: closed pinch ratio ~0.13 reads 0%.
-3. Smoothing blends each new reading with the previous value to stop jitter.
+<details>
+<summary><b>how it works</b></summary>
 
-The maths lives in `volume_math.py`, separate from webcam code, so it can be unit-tested.
+1. mediapipe locates the thumb tip (landmark 4) and index fingertip (landmark 8) each frame.
+2. that distance is divided by hand size (wrist to middle-finger base) so camera distance doesn't matter, then mapped to 0-100% volume (clamped). calibrated from real measurements: closed pinch ratio ~0.13 reads 0%.
+3. smoothing blends each new reading with the previous value to stop jitter.
 
-## Run it (Windows)
+the maths lives in `volume_math.py`, separate from webcam code, so it can be unit-tested.
+
+</details>
+
+<details>
+<summary><b>run it (windows)</b></summary>
 
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
 
-Press Q to quit.
+press q to quit.
 
-## Tests
+</details>
+
+<details>
+<summary><b>tests</b></summary>
 
 ```bash
 python -m unittest discover tests
 ```
 
-## Roadmap
+</details>
 
-- [x] Normalise by hand size so camera distance doesn't affect volume
-- [x] On-screen volume bar
-- [x] Mute gesture (hold a fist, open hand to restore)
+<details>
+<summary><b>roadmap</b></summary>
+
+- [x] normalise by hand size so camera distance doesn't affect volume
+- [x] on-screen volume bar
+- [x] mute gesture (hold a fist, open hand to restore)
+
+</details>
