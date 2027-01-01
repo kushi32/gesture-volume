@@ -52,3 +52,10 @@ python -m unittest discover tests
 - [x] mute gesture (hold a fist, open hand to restore)
 
 </details>
+
+## controls
+
+- pinch thumb and index finger close together: quieter, all the way to mute
+- spread thumb and index finger apart: louder, up to full volume
+- hold a fist: mute; open your hand to restore the volume
+- press `q` in the camera window to quit
